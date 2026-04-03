@@ -1,6 +1,6 @@
 import { Button } from "@/components/Button"
 import { Menu, X } from "lucide-react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 const navLinks = [
     {href: "#about", label: "About"},
@@ -12,8 +12,21 @@ const navLinks = [
 ]
 export const Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+        setIsScrolled(window.scrollY > 50);
+        };
+
+        window.addEventListener("scroll", handleScroll);
+
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
     return (
-        <header className="fixed top-0 left-0 right-0 bg-transparent py-5">
+        <header className={`fixed top-0 left-0 right-0 transition-all duration-500
+            ${isScrolled ? "glass-strong py-3" : "bg-transparent py-5"}  z-50`}>
             <nav className="container mx-auto px-6 flex items-center justify-between">
                 <a href="#" className="text-xl font-bold tracking-tight hover:text-primary">Alaniz Martin<span className="text-primary">.dev</span></a>
                 {/* desktop */}
@@ -26,7 +39,9 @@ export const Navbar = () => {
                 </div>
                 {/* Contact btn */}
                 <div className="hidden md:block">
-                    <Button size="sm">Contact Me</Button>
+                     <a href="#contact">
+                        <Button size="sm">Contact Me</Button>
+                    </a>
                 </div>
                 {/* mobile menu btn */}
                 <button className="md:hidden p-2 text-foreground cursor-pointer" onClick={() => setIsMobileMenuOpen((p) => !p)}>
@@ -39,7 +54,6 @@ export const Navbar = () => {
                         {navLinks.map((link, index)=>(
                             <a href={link.href} key={index} className="text-lg text-muted-foreground gover:text-foreground py-2">{link.label}</a>
                         ))}
-                        <Button size="sm">Contact Me</Button>
                     </div>
                 </div>
             )}
